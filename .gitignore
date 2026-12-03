@@ -66,3 +66,22 @@ vcpkg_installed/
 # test output & cache
 Testing/
 .cache/
+
+# Python virtual environments
+.venv/
+venv/
+env/
+
+# Local secrets
+include/secrets.h
+
+# PlatformIO build environment
+.pio/
+
+# Python virtual environments
+.venv/
+venv/
+env/
+
+# Local secrets
+include/secrets.h
