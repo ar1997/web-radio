@@ -76,3 +76,79 @@ void displayShowVolume(uint8_t percentage) {
   tft.print(percentage);
   tft.print("%");
 }
+
+void displayShowStation(const char *name) {
+  // Restore the complete playback screen.
+  displayShowStartup();
+
+  // Replace the default station name.
+  tft.fillRect(8, 32, 144, 32, ST77XX_BLACK);
+
+  tft.setTextSize(1);
+  tft.setTextColor(ST77XX_WHITE);
+  tft.setCursor(8, 40);
+  tft.print(name);
+}
+
+void displayShowSelection(const char *category, const char *station,
+                          size_t index, size_t total) {
+  tft.fillScreen(ST77XX_BLACK);
+
+  tft.setTextSize(1);
+  tft.setTextColor(ST77XX_CYAN);
+  tft.setCursor(8, 8);
+  tft.print("SELECT STATION");
+
+  tft.drawFastHLine(8, 23, 144, ST77XX_WHITE);
+
+  tft.setTextColor(ST77XX_YELLOW);
+  tft.setCursor(8, 32);
+  tft.print(category);
+
+  tft.setTextSize(1);
+  tft.setTextColor(ST77XX_WHITE);
+  tft.setCursor(8, 55);
+
+  String displayName = station;
+
+  if (displayName.length() > 24) {
+    displayName = displayName.substring(0, 21) + "...";
+  }
+
+  tft.print(displayName);
+
+  tft.setTextSize(1);
+  tft.setTextColor(ST77XX_GREEN);
+  tft.setCursor(8, 88);
+  tft.printf("%u / %u", (unsigned)(index + 1), (unsigned)total);
+
+  tft.setTextColor(ST77XX_CYAN);
+  tft.setCursor(8, 108);
+  tft.print("WAIT: PLAY");
+}
+
+void displayShowLocationSelection(const char *location, size_t index,
+                                  size_t total) {
+  tft.fillScreen(ST77XX_BLACK);
+
+  tft.setTextSize(1);
+  tft.setTextColor(ST77XX_CYAN);
+  tft.setCursor(8, 8);
+  tft.print("SELECT LOCATION");
+
+  tft.drawFastHLine(8, 23, 144, ST77XX_WHITE);
+
+  tft.setTextSize(2);
+  tft.setTextColor(ST77XX_YELLOW);
+  tft.setCursor(8, 48);
+  tft.print(location);
+
+  tft.setTextSize(1);
+  tft.setTextColor(ST77XX_GREEN);
+  tft.setCursor(8, 88);
+  tft.printf("%u / %u", (unsigned)(index + 1), (unsigned)total);
+
+  tft.setTextColor(ST77XX_CYAN);
+  tft.setCursor(8, 108);
+  tft.print("CLICK: SELECT");
+}

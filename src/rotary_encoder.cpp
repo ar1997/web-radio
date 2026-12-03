@@ -58,10 +58,7 @@ void rotaryEncoderUpdate(EncoderEventCallback callback) {
 
   const unsigned long now = millis();
 
-  // --------------------------------
   // Rotation detection
-  // --------------------------------
-
   static int accumulatedSteps = 0;
 
   int steps;
@@ -83,9 +80,7 @@ void rotaryEncoderUpdate(EncoderEventCallback callback) {
     accumulatedSteps += 2;
   }
 
-  // --------------------------------
   // Button debounce
-  // --------------------------------
   const int reading = digitalRead(ENCODER_SW);
 
   if (reading != lastButtonReading) {
@@ -98,25 +93,19 @@ void rotaryEncoderUpdate(EncoderEventCallback callback) {
 
     stableButtonState = reading;
 
-    // Button pressed
     if (stableButtonState == LOW) {
       pressStartTime = now;
-    }
+      pendingSingleClick = false;
+    } else {
+      // Released before long-press threshold: short click.
+      unsigned long duration = now - pressStartTime;
 
-    // Button released
-    else {
-      const unsigned long pressDuration = now - pressStartTime;
-
-      if (pressDuration >= VERY_LONG_PRESS_MS) {
-        callback(EncoderEvent::VERY_LONG_PRESS);
-      } else if (pressDuration >= LONG_PRESS_MS) {
-        callback(EncoderEvent::LONG_PRESS);
-      } else {
-        // Short click: check for a second click
+      if (duration < LONG_PRESS_MS) {
         if (pendingSingleClick && now - firstClickTime <= DOUBLE_CLICK_MS) {
 
           pendingSingleClick = false;
           callback(EncoderEvent::DOUBLE_CLICK);
+
         } else {
           pendingSingleClick = true;
           firstClickTime = now;
@@ -125,9 +114,17 @@ void rotaryEncoderUpdate(EncoderEventCallback callback) {
     }
   }
 
-  // --------------------------------
-  // Resolve pending single click
-  // --------------------------------
+  // Detect long press while button remains held.
+  if (stableButtonState == LOW && pressStartTime != 0) {
+    unsigned long duration = now - pressStartTime;
+
+    if (duration >= LONG_PRESS_MS) {
+      callback(EncoderEvent::LONG_PRESS);
+      pressStartTime = 0;
+    }
+  }
+
+  // Resolve pending single click.
   if (pendingSingleClick && now - firstClickTime > DOUBLE_CLICK_MS) {
 
     pendingSingleClick = false;
