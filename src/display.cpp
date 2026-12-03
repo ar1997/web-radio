@@ -49,7 +49,7 @@ void displayShowStartup() {
   tft.print("STATUS:");
 
   displayShowStatus("STARTING");
-  displayShowVolume(8);
+  displayShowVolume(45);
 }
 
 void displayShowStatus(const char *status) {
@@ -61,29 +61,18 @@ void displayShowStatus(const char *status) {
   tft.print(status);
 }
 
-void displayShowVolume(uint8_t volume) {
-  if (volume > MAX_VOLUME) {
-    volume = MAX_VOLUME;
+void displayShowVolume(uint8_t percentage) {
+  if (percentage > 100) {
+    percentage = 100;
   }
 
-  // Volume text
-  tft.fillRect(8, 106, 144, 10, ST77XX_BLACK);
+  tft.fillRect(8, 106, 144, 16, ST77XX_BLACK);
 
   tft.setTextSize(1);
   tft.setTextColor(ST77XX_YELLOW);
   tft.setCursor(8, 106);
+
   tft.print("VOLUME: ");
-  tft.print(volume);
-  tft.print("/");
-  tft.print(MAX_VOLUME);
-
-  // Volume bar
-  tft.drawRect(8, 119, 144, 6, ST77XX_WHITE);
-  tft.fillRect(9, 120, 142, 4, ST77XX_BLACK);
-
-  uint16_t barWidth = (volume * 142) / MAX_VOLUME;
-
-  if (barWidth > 0) {
-    tft.fillRect(9, 120, barWidth, 4, ST77XX_YELLOW);
-  }
+  tft.print(percentage);
+  tft.print("%");
 }
