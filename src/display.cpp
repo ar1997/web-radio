@@ -11,7 +11,9 @@
 #define TFT_MOSI 13
 #define TFT_SCLK 14
 
-#define MAX_VOLUME 21
+static constexpr uint16_t AMBER = 0xFD20;
+static constexpr uint16_t HOT_AMBER = 0xFEA0;
+static constexpr uint16_t DIM_AMBER = 0x8240;
 
 static Adafruit_ST7735 tft(TFT_CS, TFT_DC, TFT_MOSI, TFT_SCLK, TFT_RST);
 
@@ -23,71 +25,35 @@ void displayInit() {
 
 void displayShowStartup() {
   tft.fillScreen(ST77XX_BLACK);
-
-  // Header
   tft.setTextSize(1);
-  tft.setTextColor(ST77XX_CYAN);
-  tft.setCursor(8, 8);
-  tft.print("AKASHVANI");
-
-  tft.setTextColor(ST77XX_GREEN);
-  tft.setCursor(126, 8);
-  tft.print("LIVE");
-
-  tft.drawFastHLine(8, 25, 144, ST77XX_WHITE);
-
-  // Station
-  tft.setTextSize(1);
-  tft.setTextColor(ST77XX_WHITE);
-  tft.setCursor(8, 37);
-  tft.print("RAAGA");
-
-  // Status label
-  tft.setTextSize(1);
-  tft.setTextColor(ST77XX_CYAN);
-  tft.setCursor(8, 75);
-  tft.print("STATUS:");
-
-  displayShowStatus("STARTING");
-  displayShowVolume(45);
-}
-
-void displayShowStatus(const char *status) {
-  tft.fillRect(8, 88, 144, 12, ST77XX_BLACK);
-
-  tft.setTextSize(1);
-  tft.setTextColor(ST77XX_GREEN);
-  tft.setCursor(8, 90);
-  tft.print(status);
+  tft.setTextColor(AMBER);
+  tft.setCursor(8, 4);
+  tft.print("NOW PLAYING");
+  tft.drawFastHLine(7, 13, 146, DIM_AMBER);
+  displayShowVolume(40);
 }
 
 void displayShowVolume(uint8_t percentage) {
-  if (percentage > 100) {
-    percentage = 100;
-  }
-
-  tft.fillRect(8, 106, 144, 16, ST77XX_BLACK);
-
+  if (percentage > 100) percentage = 100;
+  tft.fillRect(8, 98, 144, 18, ST77XX_BLACK);
   tft.setTextSize(1);
-  tft.setTextColor(ST77XX_YELLOW);
-  tft.setCursor(8, 106);
-
-  tft.print("VOLUME: ");
-  tft.print(percentage);
-  tft.print("%");
+  tft.setTextColor(AMBER);
+  tft.setCursor(8, 102);
+  tft.printf("VOL %u%%", percentage);
+  tft.drawRect(65, 102, 87, 9, DIM_AMBER);
+  tft.fillRect(66, 103, (85 * percentage) / 100, 7, AMBER);
 }
 
 void displayShowStation(const char *name) {
-  // Restore the complete playback screen.
   displayShowStartup();
-
-  // Replace the default station name.
-  tft.fillRect(8, 32, 144, 32, ST77XX_BLACK);
-
+  tft.fillRect(8, 20, 144, 50, ST77XX_BLACK);
   tft.setTextSize(1);
-  tft.setTextColor(ST77XX_WHITE);
-  tft.setCursor(8, 40);
-  tft.print(name);
+  tft.setTextColor(HOT_AMBER);
+  String title = name ? name : "";
+  if (title.length() > 21) title = title.substring(0, 18) + "...";
+  if (title.length() <= 15) tft.setTextSize(2);
+  tft.setCursor(8, title.length() <= 15 ? 30 : 28);
+  tft.print(title);
 }
 
 void displayShowSelection(const char *category, const char *station,
@@ -95,18 +61,18 @@ void displayShowSelection(const char *category, const char *station,
   tft.fillScreen(ST77XX_BLACK);
 
   tft.setTextSize(1);
-  tft.setTextColor(ST77XX_CYAN);
+  tft.setTextColor(AMBER);
   tft.setCursor(8, 8);
   tft.print("SELECT STATION");
 
-  tft.drawFastHLine(8, 23, 144, ST77XX_WHITE);
+  tft.drawFastHLine(8, 23, 144, DIM_AMBER);
 
-  tft.setTextColor(ST77XX_YELLOW);
+  tft.setTextColor(HOT_AMBER);
   tft.setCursor(8, 32);
   tft.print(category);
 
   tft.setTextSize(1);
-  tft.setTextColor(ST77XX_WHITE);
+  tft.setTextColor(AMBER);
   tft.setCursor(8, 55);
 
   String displayName = station;
@@ -118,11 +84,11 @@ void displayShowSelection(const char *category, const char *station,
   tft.print(displayName);
 
   tft.setTextSize(1);
-  tft.setTextColor(ST77XX_GREEN);
+  tft.setTextColor(HOT_AMBER);
   tft.setCursor(8, 88);
   tft.printf("%u / %u", (unsigned)(index + 1), (unsigned)total);
 
-  tft.setTextColor(ST77XX_CYAN);
+  tft.setTextColor(AMBER);
   tft.setCursor(8, 108);
   tft.print("WAIT: PLAY");
 }
@@ -132,23 +98,44 @@ void displayShowLocationSelection(const char *location, size_t index,
   tft.fillScreen(ST77XX_BLACK);
 
   tft.setTextSize(1);
-  tft.setTextColor(ST77XX_CYAN);
+  tft.setTextColor(AMBER);
   tft.setCursor(8, 8);
   tft.print("SELECT LOCATION");
 
-  tft.drawFastHLine(8, 23, 144, ST77XX_WHITE);
+  tft.drawFastHLine(8, 23, 144, DIM_AMBER);
 
   tft.setTextSize(2);
-  tft.setTextColor(ST77XX_YELLOW);
+  tft.setTextColor(HOT_AMBER);
   tft.setCursor(8, 48);
   tft.print(location);
 
   tft.setTextSize(1);
-  tft.setTextColor(ST77XX_GREEN);
+  tft.setTextColor(HOT_AMBER);
   tft.setCursor(8, 88);
   tft.printf("%u / %u", (unsigned)(index + 1), (unsigned)total);
 
-  tft.setTextColor(ST77XX_CYAN);
+  tft.setTextColor(AMBER);
+  tft.setCursor(8, 108);
+  tft.print("CLICK: SELECT");
+}
+
+void displayShowModeSelection(uint8_t selectedMode) {
+  tft.fillScreen(ST77XX_BLACK);
+  tft.setTextSize(1);
+  tft.setTextColor(AMBER);
+  tft.setCursor(8, 8);
+  tft.print("SELECT MODE");
+  tft.drawFastHLine(8, 23, 144, DIM_AMBER);
+
+  tft.setTextColor(selectedMode == 0 ? HOT_AMBER : AMBER);
+  tft.setCursor(8, 42);
+  tft.print(selectedMode == 0 ? "> 1. SD MUSIC" : "  1. SD MUSIC");
+
+  tft.setTextColor(selectedMode == 1 ? HOT_AMBER : AMBER);
+  tft.setCursor(8, 62);
+  tft.print(selectedMode == 1 ? "> 2. WEB RADIO" : "  2. WEB RADIO");
+
+  tft.setTextColor(AMBER);
   tft.setCursor(8, 108);
   tft.print("CLICK: SELECT");
 }

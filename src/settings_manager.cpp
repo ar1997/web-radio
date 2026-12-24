@@ -53,6 +53,10 @@ bool settingsLoad(RadioSettings &settings) {
   settings.lastStationName = doc["last_station_name"] | "";
   settings.lastStationUrl = doc["last_station_url"] | "";
   settings.lastStationState = doc["last_station_state"] | "";
+  settings.lastMode = doc["last_mode"] | 0;
+  if (settings.lastMode > 1) {
+    settings.lastMode = 0;
+  }
 
   Serial.println("Settings: Last station loaded");
   return true;
@@ -64,6 +68,7 @@ bool settingsSave(const RadioSettings &settings) {
   doc["last_station_name"] = settings.lastStationName;
   doc["last_station_url"] = settings.lastStationUrl;
   doc["last_station_state"] = settings.lastStationState;
+  doc["last_mode"] = settings.lastMode;
 
   filesystemLock();
 

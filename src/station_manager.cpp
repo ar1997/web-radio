@@ -199,7 +199,10 @@ bool stationManagerInit() {
 
   filesystemUnlock();
 
-  return loadStationsFromFile(CACHE_FILE);
+  if (!loadStationsFromFile(CACHE_FILE)) {
+    Serial.println("Stations: Starting with an empty cache");
+  }
+  return true;
 }
 
 bool stationRefresh() {

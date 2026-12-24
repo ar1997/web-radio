@@ -4,7 +4,6 @@
 
 void displayInit();
 void displayShowStartup();
-void displayShowStatus(const char *status);
 void displayShowVolume(uint8_t volume);
 
 void displayShowStation(const char *name);
@@ -13,3 +12,4 @@ void displayShowSelection(const char *category, const char *station,
 
 void displayShowLocationSelection(const char *location, size_t index,
                                   size_t total);
+void displayShowModeSelection(uint8_t selectedMode);

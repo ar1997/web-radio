@@ -8,6 +8,7 @@ enum class EncoderEvent {
   ROTATE_CCW,
   SINGLE_CLICK,
   DOUBLE_CLICK,
+  TRIPLE_CLICK,
   LONG_PRESS,
   VERY_LONG_PRESS
 };

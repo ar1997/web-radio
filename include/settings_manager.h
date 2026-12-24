@@ -6,6 +6,7 @@ struct RadioSettings {
   String lastStationName;
   String lastStationUrl;
   String lastStationState;
+  uint8_t lastMode = 0;
 };
 
 bool settingsManagerInit();

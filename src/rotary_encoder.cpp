@@ -36,9 +36,10 @@ static unsigned long lastButtonChangeTime = 0;
 // Press duration
 static unsigned long pressStartTime = 0;
 
-// Pending single click
-static bool pendingSingleClick = false;
+// Delay click delivery until the single/double/triple sequence is complete.
+static uint8_t clickCount = 0;
 static unsigned long firstClickTime = 0;
+static bool longPressTriggered = false;
 
 void rotaryEncoderInit() {
   pinMode(ENCODER_CLK, INPUT_PULLUP);
@@ -95,20 +96,20 @@ void rotaryEncoderUpdate(EncoderEventCallback callback) {
 
     if (stableButtonState == LOW) {
       pressStartTime = now;
-      pendingSingleClick = false;
+      longPressTriggered = false;
     } else {
-      // Released before long-press threshold: short click.
-      unsigned long duration = now - pressStartTime;
-
-      if (duration < LONG_PRESS_MS) {
-        if (pendingSingleClick && now - firstClickTime <= DOUBLE_CLICK_MS) {
-
-          pendingSingleClick = false;
-          callback(EncoderEvent::DOUBLE_CLICK);
-
-        } else {
-          pendingSingleClick = true;
+      if (!longPressTriggered && now - pressStartTime < LONG_PRESS_MS) {
+        if (clickCount == 0 || now - firstClickTime > DOUBLE_CLICK_MS) {
+          if (clickCount == 1) callback(EncoderEvent::SINGLE_CLICK);
+          if (clickCount == 2) callback(EncoderEvent::DOUBLE_CLICK);
+          clickCount = 0;
           firstClickTime = now;
+        }
+
+        clickCount++;
+        if (clickCount == 3) {
+          clickCount = 0;
+          callback(EncoderEvent::TRIPLE_CLICK);
         }
       }
     }
@@ -118,16 +119,16 @@ void rotaryEncoderUpdate(EncoderEventCallback callback) {
   if (stableButtonState == LOW && pressStartTime != 0) {
     unsigned long duration = now - pressStartTime;
 
-    if (duration >= LONG_PRESS_MS) {
+    if (duration >= LONG_PRESS_MS && !longPressTriggered) {
       callback(EncoderEvent::LONG_PRESS);
-      pressStartTime = 0;
+      longPressTriggered = true;
+      clickCount = 0;
     }
   }
 
-  // Resolve pending single click.
-  if (pendingSingleClick && now - firstClickTime > DOUBLE_CLICK_MS) {
-
-    pendingSingleClick = false;
-    callback(EncoderEvent::SINGLE_CLICK);
+  if (clickCount > 0 && now - firstClickTime > DOUBLE_CLICK_MS) {
+    if (clickCount == 1) callback(EncoderEvent::SINGLE_CLICK);
+    if (clickCount == 2) callback(EncoderEvent::DOUBLE_CLICK);
+    clickCount = 0;
   }
 }
